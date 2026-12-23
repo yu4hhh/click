@@ -1298,6 +1298,19 @@ def test_missing_envvar_sequence(runner, envvar, expected):
     assert f"Error: Missing option {expected}." in result.output
 
 
+@pytest.mark.parametrize(
+    ("args", "error"),
+    [([], "Missing option"), (["--port", "bad"], "Invalid value for")],
+)
+def test_auto_envvar_error_hint(runner, args, error):
+    option = click.Option(["--port"], type=int, show_envvar=True, required=True)
+    result = runner.invoke(
+        click.Command("cli", params=[option]), args, auto_envvar_prefix="MYAPP"
+    )
+    assert result.exit_code == 2
+    assert f"{error} '--port' (env var: 'MYAPP_PORT')" in result.output
+
+
 def test_case_insensitive_choice(runner):
     @click.command()
     @click.option("--foo", type=click.Choice(["Orange", "Apple"], case_sensitive=False))
